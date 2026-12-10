@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kitty Potion Sort — Colorful Water Sort Puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #ffecd2;
+      --bg-2: #fcb69f;
+      --bg-3: #e0c3fc;
+      --card: rgba(255, 255, 255, 0.88);
+      --text: #3b2854;
+      --muted: #7c6599;
+      --border: #ffffff;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 48%, #f3e7e9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    /* Colorful Top Header */
+    header {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 3px solid #ffffff;
+      border-radius: 24px;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.14);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .kitty {
+      width: 52px;
+      height: 52px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+      transition: transform 0.2s;
+    }
+    .kitty.hop {
+      animation: kittyHop 0.5s ease;
+    }
+    @keyframes kittyHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-9px) scale(1.15) rotate(-6deg); }
+      75% { transform: translateY(-3px) scale(1.08) rotate(6deg); }
+    }
+
+    .title-rainbow {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .r1 { color: #ff477e; }
+    .r2 { color: #ff8500; }
+    .r3 { color: #eab308; }
+    .r4 { color: #10b981; }
+    .r5 { color: #0ea5e9; }
+    .r6 { color: #8b5cf6; }
+
+    .level-badge {
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(255, 117, 140, 0.35);
+      border: 2px solid #fff;
+    }
+
+    .speech-bubble {
+      background: #ffffff;
+      border: 2px solid #e9d5ff;
+      color: #581c87;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 10px 0 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+
+    /* Tubes Arena */
+    #arena {
+      width: 100%;
+      max-width: 560px;
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-content: center;
+      gap: 24px 18px;
+      padding: 24px 10px 14px;
+    }
+
+    .tube-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      padding-top: 18px;
+    }
+    .tube-wrap:hover {
+      transform: translateY(-4px);
+    }
+    .tube-wrap.selected {
+      transform: translateY(-20px) scale(1.06);
+    }
+    .tube-wrap.pouring {
+      transform: translateY(-24px) rotate(32deg);
+      z-index: 20;
+    }
+
+    /* Cute Cork Stopper when Tube is Completed */
+    .cork {
+      width: 34px;
+      height: 14px;
+      background: linear-gradient(180deg, #eab308, #b45309);
+      border-radius: 6px 6px 2px 2px;
+      position: absolute;
+      top: 4px;
+      opacity: 0;
+      transform: translateY(-14px);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 2px solid #fff;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    }
+    .tube-wrap.solved .cork {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .star-tag {
+      position: absolute;
+      top: -12px;
+      font-size: 1.1rem;
+      opacity: 0;
+      transition: 0.3s;
+    }
+    .tube-wrap.solved .star-tag {
+      opacity: 1;
+      animation: kittyHop 0.6s ease;
+    }
+
+    /* Glass Test Tube */
+    .tube {
+      width: 52px;
+      height: 172px;
+      border: 3.5px solid #ffffff;
+      border-top: none;
+      border-radius: 4px 4px 26px 26px;
+      background: rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 10px 20px rgba(59, 40, 84, 0.14),
+        inset 0 0 10px rgba(255, 255, 255, 0.7);
+      display: flex;
+      flex-direction: column-reverse;
+      overflow: hidden;
+      padding: 3px;
+      gap: 2px;
+      position: relative;
+    }
+    /* Glass Rim */
+    .tube-rim {
+      width: 60px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      margin-bottom: -2px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      z-index: 2;
+    }
+    /* Glass Shine Highlight */
+    .tube::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 6px;
+      height: 82%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.1));
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .liquid-layer {
+      width: 100%;
+      height: 25%;
+      border-radius: 5px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+      position: relative;
+    }
+    .liquid-layer:first-child {
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+
+    /* Bottom Action Toolbar */
+    .toolbar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      border: 2.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.14);
+      transition: transform 0.12s;
+    }
+    button:active { transform: scale(0.94); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-undo { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+    .btn-tube { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+    .btn-restart { background: linear-gradient(135deg, #fb7185, #e11d48); }
+    .btn-sound { background: linear-gradient(135deg, #34d399, #059669); }
+
+    /* Confetti Sparkles */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 150;
+      animation: fallConfetti 1.1s ease-out forwards;
+    }
+    @keyframes fallConfetti {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(540deg); }
+    }
+
+    /* Victory Modal */
+    #winModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 40, 84, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    #winModal.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border: 4px solid #f472b6;
+      border-radius: 28px;
+      padding: 30px 24px;
+      max-width: 350px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    .modal-card h2 {
+      font-size: 1.85rem;
+      color: #ec4899;
+      margin: 6px 0;
+    }
+    .modal-card p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+    }
+    .btn-next {
+      background: linear-gradient(135deg, #10b981, #059669);
+      width: 100%;
+      padding: 14px;
+      font-size: 1.15rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <!-- Cute Cat Alchemist SVG Character -->
+    <svg id="kittySvg" class="kitty" viewBox="0 0 80 80">
+      <!-- Ears -->
+      <polygon points="16,32 22,10 36,24" fill="#ffb703" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="64,32 58,10 44,24" fill="#ffb703" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="20,29 24,16 33,25" fill="#ff8fab"/>
+      <polygon points="60,29 56,16 47,25" fill="#ff8fab"/>
+      <!-- Face -->
+      <circle cx="40" cy="44" r="26" fill="#ffd166" stroke="#ffffff" stroke-width="3.5"/>
+      <!-- Wizard Hat Tiny Star -->
+      <circle cx="40" cy="24" r="3" fill="#ff477e"/>
+      <!-- Eyes -->
+      <g id="kittyEyes">
+        <circle cx="31" cy="42" r="4.2" fill="#3b2854"/>
+        <circle cx="49" cy="42" r="4.2" fill="#3b2854"/>
+        <circle cx="32.5" cy="40.5" r="1.4" fill="#ffffff"/>
+        <circle cx="50.5" cy="40.5" r="1.4" fill="#ffffff"/>
+      </g>
+      <!-- Rosy Cheeks -->
+      <ellipse cx="23" cy="49" rx="4.5" ry="3" fill="#ff758f" opacity="0.7"/>
+      <ellipse cx="57" cy="49" rx="4.5" ry="3" fill="#ff758f" opacity="0.7"/>
+      <!-- Cute Cat Mouth -->
+      <path id="kittyMouth" d="M 34 50 Q 37 54 40 50 Q 43 54 46 50" fill="none" stroke="#3b2854" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>
+
+    <div>
+      <div class="title-rainbow">
+        <span class="r1">K</span><span class="r2">I</span><span class="r3">T</span><span class="r4">T</span><span class="r5">Y</span>
+        <span class="r6">P</span><span class="r1">O</span><span class="r2">T</span><span class="r3">I</span><span class="r4">O</span><span class="r5">N</span>
+      </div>
+      <div style="font-size:0.78rem; color:#7c6599; font-weight:600;">Rainbow Water Sort ✨</div>
+    </div>
+  </div>
+
+  <div class="level-badge" id="levelBadge">Level 1</div>
+</header>
+
+<div class="speech-bubble" id="speechBubble">Tap a bottle to pick up colorful potion! 🧪</div>
+
+<div id="arena"></div>
+
+<div class="toolbar">
+  <button class="btn-undo" id="undoBtn" onclick="undoMove()">↩ Undo</button>
+  <button class="btn-tube" id="addTubeBtn" onclick="addExtraTube()">🧪 +1 Bottle</button>
+  <button class="btn-restart" onclick="restartLevel()">🔄 Retry</button>
+  <button class="btn-sound" id="soundBtn" onclick="toggleSound()">🔊 Sound</button>
+</div>
+
+<div id="winModal">
+  <div class="modal-card">
+    <div style="font-size:3rem;">😻🎉</div>
+    <h2>Purr-fect Clear!</h2>
+    <p id="winSub">You sorted all the rainbow potions!</p>
+    <button class="btn-next" onclick="nextLevel()">Next Level ➡️</button>
+  </div>
+</div>
+
+<script>
+  const CAPACITY = 4;
+  const POTION_COLORS = [
+    "#ff477e", // Strawberry Pink
+    "#00bbf9", // Sky Aqua
+    "#fee440", // Lemon Sunshine
+    "#00f5d4", // Mint Candy
+    "#9b5de5", // Grape Magic
+    "#ff8500", // Tangerine Pop
+    "#4361ee", // Blueberry Royal
+    "#8ac926", // Apple Lime
+    "#f72585", // Berry Magenta
+    "#4cc9f0"  // Ice Cyan
+  ];
+
+  let level = parseInt(localStorage.getItem("kitty_water_level") || "1", 10);
+  let tubes = [];
+  let initialTubesSnapshot = [];
+  let history = [];
+  let selectedIdx = null;
+  let extraTubeUsed = false;
+  let soundEnabled = true;
+  let isAnimating = false;
+
+  const arenaEl = document.getElementById("arena");
+  const speechEl = document.getElementById("speechBubble");
+
+  // Cute Web Audio Liquid & Chime Effects
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playSound(kind) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    if (kind === "pick") {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (kind === "pour") {
+      [520, 620, 740].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + i * 0.05);
+        gain.gain.setValueAtTime(0.11, now + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.12);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.05); osc.stop(now + i * 0.05 + 0.12);
+      });
+    } else if (kind === "solved") {
+      [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + i * 0.07);
+        gain.gain.setValueAtTime(0.13, now + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.25);
+      });
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Sound" : "🔇 Muted";
+  }
+
+  function setKittyMood(mood) {
+    const eyes = document.getElementById("kittyEyes");
+    const svg = document.getElementById("kittySvg");
+    if (mood === "love") {
+      eyes.innerHTML = `
+        <text x="25" y="46" font-size="13" fill="#ff477e">♥</text>
+        <text x="43" y="46" font-size="13" fill="#ff477e">♥</text>
+      `;
+      svg.classList.remove("hop");
+      void svg.offsetWidth;
+      svg.classList.add("hop");
+    } else if (mood === "excited") {
+      eyes.innerHTML = `
+        <path d="M 26 43 Q 31 36 36 43" fill="none" stroke="#3b2854" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 44 43 Q 49 36 54 43" fill="none" stroke="#3b2854" stroke-width="3" stroke-linecap="round"/>
+      `;
+    } else {
+      eyes.innerHTML = `
+        <circle cx="31" cy="42" r="4.2" fill="#3b2854"/>
+        <circle cx="49" cy="42" r="4.2" fill="#3b2854"/>
+        <circle cx="32.5" cy="40.5" r="1.4" fill="#ffffff"/>
+        <circle cx="50.5" cy="40.5" r="1.4" fill="#ffffff"/>
+      `;
+    }
+  }
+
+  function generateLevel(lvl) {
+    // Gradually increase color count from 3 up to 9
+    const numColors = Math.min(9, 2 + Math.ceil(lvl / 2));
+    const palette = [...POTION_COLORS].sort(() => Math.random() - 0.5).slice(0, numColors);
+
+    let pool = [];
+    palette.forEach(color => {
+      for (let i = 0; i < CAPACITY; i++) pool.push(color);
+    });
+
+    // Shuffle until not already solved
+    let validMix = false;
+    while (!validMix) {
+      pool.sort(() => Math.random() - 0.5);
+      tubes = [];
+      for (let t = 0; t < numColors; t++) {
+        tubes.push(pool.slice(t * CAPACITY, (t + 1) * CAPACITY));
+      }
+      validMix = !tubes.every(t => isTubeSolved(t));
+    }
+
+    // Add 2 empty helper tubes
+    tubes.push([]);
+    tubes.push([]);
+
+    initialTubesSnapshot = JSON.parse(JSON.stringify(tubes));
+    history = [];
+    selectedIdx = null;
+    extraTubeUsed = false;
+    document.getElementById("addTubeBtn").disabled = false;
+    document.getElementById("levelBadge").textContent = `Level ${lvl}`;
+    document.getElementById("winModal").classList.remove("open");
+    speechEl.textContent = "Match 4 of the same color in one bottle! 🌈";
+    setKittyMood("normal");
+    render();
+  }
+
+  function isTubeSolved(tube) {
+    return tube.length === CAPACITY && tube.every(c => c === tube[0]);
+  }
+
+  function canPour(fromTube, toTube) {
+    if (fromTube.length === 0) return false;
+    if (toTube.length >= CAPACITY) return false;
+    if (isTubeSolved(fromTube)) return false;
+    if (toTube.length === 0) return true;
+    return fromTube[fromTube.length - 1] === toTube[toTube.length - 1];
+  }
+
+  function handleTubeClick(idx) {
+    if (isAnimating) return;
+
+    if (selectedIdx === null) {
+      if (tubes[idx].length === 0 || isTubeSolved(tubes[idx])) {
+        speechEl.textContent = isTubeSolved(tubes[idx])
+          ? "That bottle is already sealed! ✨"
+          : "Pick a bottle with colorful potion! 🧪";
+        return;
+      }
+      selectedIdx = idx;
+      playSound("pick");
+      setKittyMood("excited");
+      speechEl.textContent = "Now tap another bottle to pour! 💧";
+      render();
+      return;
+    }
+
+    if (selectedIdx === idx) {
+      selectedIdx = null;
+      setKittyMood("normal");
+      speechEl.textContent = "Tap a bottle to pick up colorful potion! 🧪";
+      render();
+      return;
+    }
+
+    const fromTube = tubes[selectedIdx];
+    const toTube = tubes[idx];
+
+    if (!canPour(fromTube, toTube)) {
+      // Switch selection if clicking another valid non-empty bottle
+      if (toTube.length > 0 && !isTubeSolved(toTube) && fromTube[fromTube.length - 1] !== toTube[toTube.length - 1]) {
+        selectedIdx = idx;
+        playSound("pick");
+        speechEl.textContent = "Switched bottle! Tap where to pour 💧";
+        render();
+      } else {
+        speechEl.textContent = "Colors must match & bottle needs space! 🙈";
+      }
+      return;
+    }
+
+    // Save state for Undo
+    history.push(JSON.parse(JSON.stringify(tubes)));
+
+    const movingColor = fromTube[fromTube.length - 1];
+    while (
+      fromTube.length > 0 &&
+      fromTube[fromTube.length - 1] === movingColor &&
+      toTube.length < CAPACITY
+    ) {
+      toTube.push(fromTube.pop());
+    }
+
+    const completedNow = isTubeSolved(toTube);
+    selectedIdx = null;
+
+    if (completedNow) {
+      playSound("solved");
+      setKittyMood("love");
+      speechEl.textContent = "Meow-velous! Bottle sealed! 🎉";
+      spawnConfetti();
+    } else {
+      playSound("pour");
+      setKittyMood("normal");
+      speechEl.textContent = "Nice pour! Keep matching! ✨";
+    }
+
+    render();
+    checkWin();
+  }
+
+  function undoMove() {
+    if (history.length === 0 || isAnimating) return;
+    tubes = history.pop();
+    selectedIdx = null;
+    playSound("pick");
+    speechEl.textContent = "Rewound one step! ↩";
+    render();
+  }
+
+  function addExtraTube() {
+    if (extraTubeUsed) return;
+    history.push(JSON.parse(JSON.stringify(tubes)));
+    tubes.push([]);
+    extraTubeUsed = true;
+    document.getElementById("addTubeBtn").disabled = true;
+    playSound("solved");
+    setKittyMood("love");
+    speechEl.textContent = "Added a bonus empty bottle! 🧪";
+    render();
+  }
+
+  function restartLevel() {
+    tubes = JSON.parse(JSON.stringify(initialTubesSnapshot));
+    history = [];
+    selectedIdx = null;
+    extraTubeUsed = false;
+    document.getElementById("addTubeBtn").disabled = false;
+    setKittyMood("normal");
+    speechEl.textContent = "Fresh start on Level " + level + "! 🌟";
+    render();
+  }
+
+  function nextLevel() {
+    level++;
+    localStorage.setItem("kitty_water_level", String(level));
+    generateLevel(level);
+  }
+
+  function checkWin() {
+    const allDone = tubes.every(t => t.length === 0 || isTubeSolved(t));
+    if (allDone) {
+      setKittyMood("love");
+      spawnConfetti();
+      setTimeout(() => {
+        document.getElementById("winSub").textContent = `Level ${level} complete! Ready for Level ${level + 1}?`;
+        document.getElementById("winModal").classList.add("open");
+      }, 450);
+    }
+  }
+
+  function spawnConfetti() {
+    for (let i = 0; i < 28; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = `${20 + Math.random() * 60}vw`;
+      c.style.top = `${25 + Math.random() * 25}vh`;
+      c.style.background = POTION_COLORS[i % POTION_COLORS.length];
+      c.style.setProperty("--tx", `${(Math.random() - 0.5) * 260}px`);
+      c.style.setProperty("--ty", `${120 + Math.random() * 220}px`);
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 1150);
+    }
+  }
+
+  function render() {
+    document.getElementById("undoBtn").disabled = history.length === 0;
+    arenaEl.innerHTML = "";
+
+    tubes.forEach((tubeData, idx) => {
+      const solved = isTubeSolved(tubeData);
+      const wrap = document.createElement("div");
+      wrap.className = "tube-wrap" +
+        (selectedIdx === idx ? " selected" : "") +
+        (solved ? " solved" : "");
+      wrap.onclick = () => handleTubeClick(idx);
+
+      const star = document.createElement("div");
+      star.className = "star-tag";
+      star.textContent = "⭐";
+
+      const cork = document.createElement("div");
+      cork.className = "cork";
+
+      const rim = document.createElement("div");
+      rim.className = "tube-rim";
+
+      const tube = document.createElement("div");
+      tube.className = "tube";
+
+      tubeData.forEach(color => {
+        const layer = document.createElement("div");
+        layer.className = "liquid-layer";
+        layer.style.background = color;
+        tube.appendChild(layer);
+      });
+
+      wrap.appendChild(star);
+      wrap.appendChild(cork);
+      wrap.appendChild(rim);
+      wrap.appendChild(tube);
+      arenaEl.appendChild(wrap);
+    });
+  }
+
+  generateLevel(level);
+</script>
+</body>
+</html>
