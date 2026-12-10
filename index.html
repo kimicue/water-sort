@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kitty Potion Sort — Colorful Water Sort Puzzle</title>
+  <title>Kitty Potion Sort — Midnight Alchemy Puzzle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-1: #ffecd2;
-      --bg-2: #fcb69f;
-      --bg-3: #e0c3fc;
-      --card: rgba(255, 255, 255, 0.88);
-      --text: #3b2854;
-      --muted: #7c6599;
-      --border: #ffffff;
+      --bg-top: #18122b;
+      --bg-bottom: #0b0e1a;
+      --card: rgba(30, 27, 62, 0.88);
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+      --border: #4338ca;
     }
     * {
       box-sizing: border-box;
@@ -26,7 +25,7 @@
       font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     body {
-      background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 48%, #f3e7e9 100%);
+      background: radial-gradient(circle at top, #271b4d 0%, var(--bg-top) 50%, var(--bg-bottom) 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -35,21 +34,36 @@
       justify-content: space-between;
       padding: 14px;
       overflow-x: hidden;
+      position: relative;
     }
 
-    /* Colorful Top Header */
+    /* Subtle Night Sky Stars */
+    body::before {
+      content: "✦   ★   ✦   ★   ✦   ★   ✦";
+      position: fixed;
+      top: 14%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 38px;
+      color: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    /* Dark Mode Top Header */
     header {
       width: 100%;
       max-width: 520px;
       background: var(--card);
       backdrop-filter: blur(8px);
-      border: 3px solid #ffffff;
+      border: 2px solid #4f46e5;
       border-radius: 24px;
       padding: 10px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.14);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
 
     .brand {
@@ -60,7 +74,7 @@
     .kitty {
       width: 52px;
       height: 52px;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
       transition: transform 0.2s;
     }
     .kitty.hop {
@@ -76,35 +90,36 @@
       font-size: 1.4rem;
       font-weight: 700;
       line-height: 1.1;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
     }
-    .r1 { color: #ff477e; }
-    .r2 { color: #ff8500; }
-    .r3 { color: #eab308; }
-    .r4 { color: #10b981; }
-    .r5 { color: #0ea5e9; }
-    .r6 { color: #8b5cf6; }
+    .r1 { color: #ff6b8b; }
+    .r2 { color: #ffa94d; }
+    .r3 { color: #ffd43b; }
+    .r4 { color: #51cf66; }
+    .r5 { color: #38bdf8; }
+    .r6 { color: #b197fc; }
 
     .level-badge {
-      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
       color: #fff;
       padding: 8px 16px;
       border-radius: 16px;
       font-size: 1.05rem;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(255, 117, 140, 0.35);
-      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.45);
     }
 
     .speech-bubble {
-      background: #ffffff;
-      border: 2px solid #e9d5ff;
-      color: #581c87;
+      background: #1e1b4b;
+      border: 2px solid #4f46e5;
+      color: #e0e7ff;
       padding: 7px 16px;
       border-radius: 999px;
       font-size: 0.92rem;
       font-weight: 600;
       margin: 10px 0 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
       text-align: center;
     }
 
@@ -136,24 +151,20 @@
     .tube-wrap.selected {
       transform: translateY(-20px) scale(1.06);
     }
-    .tube-wrap.pouring {
-      transform: translateY(-24px) rotate(32deg);
-      z-index: 20;
-    }
 
     /* Cute Cork Stopper when Tube is Completed */
     .cork {
       width: 34px;
       height: 14px;
-      background: linear-gradient(180deg, #eab308, #b45309);
+      background: linear-gradient(180deg, #fbbf24, #b45309);
       border-radius: 6px 6px 2px 2px;
       position: absolute;
       top: 4px;
       opacity: 0;
       transform: translateY(-14px);
       transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      border: 2px solid #fff;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
     }
     .tube-wrap.solved .cork {
       opacity: 1;
@@ -171,17 +182,17 @@
       animation: kittyHop 0.6s ease;
     }
 
-    /* Glass Test Tube */
+    /* Dark-mode Frosted Glass Test Tube */
     .tube {
       width: 52px;
       height: 172px;
-      border: 3.5px solid #ffffff;
+      border: 3px solid rgba(165, 180, 252, 0.65);
       border-top: none;
       border-radius: 4px 4px 26px 26px;
-      background: rgba(255, 255, 255, 0.42);
+      background: rgba(15, 23, 42, 0.65);
       box-shadow:
-        0 10px 20px rgba(59, 40, 84, 0.14),
-        inset 0 0 10px rgba(255, 255, 255, 0.7);
+        0 10px 24px rgba(0, 0, 0, 0.45),
+        inset 0 0 12px rgba(165, 180, 252, 0.18);
       display: flex;
       flex-direction: column-reverse;
       overflow: hidden;
@@ -193,21 +204,21 @@
     .tube-rim {
       width: 60px;
       height: 8px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(199, 210, 254, 0.8);
       border-radius: 999px;
       margin-bottom: -2px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
       z-index: 2;
     }
-    /* Glass Shine Highlight */
+    /* Subtle Glass Shine Highlight */
     .tube::after {
       content: "";
       position: absolute;
       top: 6px;
       left: 6px;
-      width: 6px;
+      width: 5px;
       height: 82%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.1));
+      background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0.03));
       border-radius: 999px;
       pointer-events: none;
     }
@@ -217,7 +228,7 @@
       height: 25%;
       border-radius: 5px;
       transition: transform 0.25s ease, opacity 0.25s ease;
-      box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+      box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.25);
       position: relative;
     }
     .liquid-layer:first-child {
@@ -236,23 +247,23 @@
       margin-top: 8px;
     }
     button {
-      border: 2.5px solid #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.35);
       border-radius: 999px;
       padding: 10px 16px;
       font-size: 0.92rem;
       font-weight: 700;
       color: #ffffff;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(0,0,0,0.14);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.35);
       transition: transform 0.12s;
     }
     button:active { transform: scale(0.94); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .btn-undo { background: linear-gradient(135deg, #38bdf8, #0284c7); }
-    .btn-tube { background: linear-gradient(135deg, #a855f7, #7e22ce); }
-    .btn-restart { background: linear-gradient(135deg, #fb7185, #e11d48); }
-    .btn-sound { background: linear-gradient(135deg, #34d399, #059669); }
+    .btn-undo { background: linear-gradient(135deg, #0284c7, #0369a1); }
+    .btn-tube { background: linear-gradient(135deg, #9333ea, #6b21a8); }
+    .btn-restart { background: linear-gradient(135deg, #e11d48, #be123c); }
+    .btn-sound { background: linear-gradient(135deg, #059669, #047857); }
 
     /* Confetti Sparkles */
     .confetti {
@@ -269,12 +280,12 @@
       100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(540deg); }
     }
 
-    /* Victory Modal */
+    /* Dark Victory Modal */
     #winModal {
       position: fixed;
       inset: 0;
-      background: rgba(59, 40, 84, 0.65);
-      backdrop-filter: blur(4px);
+      background: rgba(11, 14, 26, 0.82);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -283,22 +294,22 @@
     }
     #winModal.open { display: flex; }
     .modal-card {
-      background: #ffffff;
-      border: 4px solid #f472b6;
+      background: #1e1b4b;
+      border: 3px solid #ec4899;
       border-radius: 28px;
       padding: 30px 24px;
       max-width: 350px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.65);
     }
     .modal-card h2 {
       font-size: 1.85rem;
-      color: #ec4899;
+      color: #f472b6;
       margin: 6px 0;
     }
     .modal-card p {
-      color: var(--muted);
+      color: #c7d2fe;
       margin-bottom: 20px;
       font-size: 1.05rem;
     }
@@ -316,27 +327,21 @@
   <div class="brand">
     <!-- Cute Cat Alchemist SVG Character -->
     <svg id="kittySvg" class="kitty" viewBox="0 0 80 80">
-      <!-- Ears -->
-      <polygon points="16,32 22,10 36,24" fill="#ffb703" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="64,32 58,10 44,24" fill="#ffb703" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="16,32 22,10 36,24" fill="#ffb703" stroke="#e0e7ff" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="64,32 58,10 44,24" fill="#ffb703" stroke="#e0e7ff" stroke-width="2.5" stroke-linejoin="round"/>
       <polygon points="20,29 24,16 33,25" fill="#ff8fab"/>
       <polygon points="60,29 56,16 47,25" fill="#ff8fab"/>
-      <!-- Face -->
-      <circle cx="40" cy="44" r="26" fill="#ffd166" stroke="#ffffff" stroke-width="3.5"/>
-      <!-- Wizard Hat Tiny Star -->
+      <circle cx="40" cy="44" r="26" fill="#ffd166" stroke="#e0e7ff" stroke-width="3"/>
       <circle cx="40" cy="24" r="3" fill="#ff477e"/>
-      <!-- Eyes -->
       <g id="kittyEyes">
-        <circle cx="31" cy="42" r="4.2" fill="#3b2854"/>
-        <circle cx="49" cy="42" r="4.2" fill="#3b2854"/>
+        <circle cx="31" cy="42" r="4.2" fill="#1e1b4b"/>
+        <circle cx="49" cy="42" r="4.2" fill="#1e1b4b"/>
         <circle cx="32.5" cy="40.5" r="1.4" fill="#ffffff"/>
         <circle cx="50.5" cy="40.5" r="1.4" fill="#ffffff"/>
       </g>
-      <!-- Rosy Cheeks -->
-      <ellipse cx="23" cy="49" rx="4.5" ry="3" fill="#ff758f" opacity="0.7"/>
-      <ellipse cx="57" cy="49" rx="4.5" ry="3" fill="#ff758f" opacity="0.7"/>
-      <!-- Cute Cat Mouth -->
-      <path id="kittyMouth" d="M 34 50 Q 37 54 40 50 Q 43 54 46 50" fill="none" stroke="#3b2854" stroke-width="2.8" stroke-linecap="round"/>
+      <ellipse cx="23" cy="49" rx="4.5" ry="3" fill="#fb7185" opacity="0.75"/>
+      <ellipse cx="57" cy="49" rx="4.5" ry="3" fill="#fb7185" opacity="0.75"/>
+      <path id="kittyMouth" d="M 34 50 Q 37 54 40 50 Q 43 54 46 50" fill="none" stroke="#1e1b4b" stroke-width="2.8" stroke-linecap="round"/>
     </svg>
 
     <div>
@@ -344,7 +349,7 @@
         <span class="r1">K</span><span class="r2">I</span><span class="r3">T</span><span class="r4">T</span><span class="r5">Y</span>
         <span class="r6">P</span><span class="r1">O</span><span class="r2">T</span><span class="r3">I</span><span class="r4">O</span><span class="r5">N</span>
       </div>
-      <div style="font-size:0.78rem; color:#7c6599; font-weight:600;">Rainbow Water Sort ✨</div>
+      <div style="font-size:0.78rem; color:#a5b4fc; font-weight:600;">Midnight Water Sort ✨</div>
     </div>
   </div>
 
@@ -393,12 +398,10 @@
   let selectedIdx = null;
   let extraTubeUsed = false;
   let soundEnabled = true;
-  let isAnimating = false;
 
   const arenaEl = document.getElementById("arena");
   const speechEl = document.getElementById("speechBubble");
 
-  // Cute Web Audio Liquid & Chime Effects
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playSound(kind) {
     if (!soundEnabled) return;
@@ -458,13 +461,13 @@
       svg.classList.add("hop");
     } else if (mood === "excited") {
       eyes.innerHTML = `
-        <path d="M 26 43 Q 31 36 36 43" fill="none" stroke="#3b2854" stroke-width="3" stroke-linecap="round"/>
-        <path d="M 44 43 Q 49 36 54 43" fill="none" stroke="#3b2854" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 26 43 Q 31 36 36 43" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 44 43 Q 49 36 54 43" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
       `;
     } else {
       eyes.innerHTML = `
-        <circle cx="31" cy="42" r="4.2" fill="#3b2854"/>
-        <circle cx="49" cy="42" r="4.2" fill="#3b2854"/>
+        <circle cx="31" cy="42" r="4.2" fill="#1e1b4b"/>
+        <circle cx="49" cy="42" r="4.2" fill="#1e1b4b"/>
         <circle cx="32.5" cy="40.5" r="1.4" fill="#ffffff"/>
         <circle cx="50.5" cy="40.5" r="1.4" fill="#ffffff"/>
       `;
@@ -472,7 +475,6 @@
   }
 
   function generateLevel(lvl) {
-    // Gradually increase color count from 3 up to 9
     const numColors = Math.min(9, 2 + Math.ceil(lvl / 2));
     const palette = [...POTION_COLORS].sort(() => Math.random() - 0.5).slice(0, numColors);
 
@@ -481,7 +483,6 @@
       for (let i = 0; i < CAPACITY; i++) pool.push(color);
     });
 
-    // Shuffle until not already solved
     let validMix = false;
     while (!validMix) {
       pool.sort(() => Math.random() - 0.5);
@@ -492,7 +493,6 @@
       validMix = !tubes.every(t => isTubeSolved(t));
     }
 
-    // Add 2 empty helper tubes
     tubes.push([]);
     tubes.push([]);
 
@@ -521,8 +521,6 @@
   }
 
   function handleTubeClick(idx) {
-    if (isAnimating) return;
-
     if (selectedIdx === null) {
       if (tubes[idx].length === 0 || isTubeSolved(tubes[idx])) {
         speechEl.textContent = isTubeSolved(tubes[idx])
@@ -550,7 +548,6 @@
     const toTube = tubes[idx];
 
     if (!canPour(fromTube, toTube)) {
-      // Switch selection if clicking another valid non-empty bottle
       if (toTube.length > 0 && !isTubeSolved(toTube) && fromTube[fromTube.length - 1] !== toTube[toTube.length - 1]) {
         selectedIdx = idx;
         playSound("pick");
@@ -562,7 +559,6 @@
       return;
     }
 
-    // Save state for Undo
     history.push(JSON.parse(JSON.stringify(tubes)));
 
     const movingColor = fromTube[fromTube.length - 1];
@@ -593,7 +589,7 @@
   }
 
   function undoMove() {
-    if (history.length === 0 || isAnimating) return;
+    if (history.length === 0) return;
     tubes = history.pop();
     selectedIdx = null;
     playSound("pick");
